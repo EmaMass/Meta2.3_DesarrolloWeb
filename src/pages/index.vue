@@ -1,5 +1,32 @@
 <template>
       <v-container class="pa-8">
+
+        <!-- LOGIN GOOGLE -->
+        <v-row>
+          <v-col cols="12" class="text-center mb-6">
+            <v-btn 
+              color="red-darken-1" 
+              prepend-icon="mdi-google"
+              @click="loginGoogle"
+            >
+              Iniciar sesión con Google
+            </v-btn>
+          </v-col>
+        </v-row>
+
+        <v-row>
+          <v-col cols="12" class="text-center">
+            <div v-if="usuario">
+              <v-avatar size="48">
+                <img :src="usuario.picture" />
+              </v-avatar>
+              <p class="mt-2">{{ usuario.name }}</p>
+            </div>
+          </v-col>
+        </v-row>
+
+
+        <!-- Meta 2.3 Original -->>
         <v-row>
           <v-col cols="12">
             <h1 class="text-h3 mb-6 text-center">🎬 Buscador de Películas</h1>
@@ -95,4 +122,40 @@ const handleClear = () => {
   selectedMovie.value = null
   error.value = ''
 }
+
+//Script nuevo de Google API
+const loginGoogle = () => {
+  window.location.href = "http://localhost:3000/auth/google/login";
+};
+
+import { getUsuario } from '/src/services/authApi.js'
+import { onMounted } from 'vue'
+
+const usuario = ref(null)
+
+onMounted(async () => {
+  // Intento 1: obtener usuario inmediatamente
+  try {
+    const data = await getUsuario();
+    if (data.usuario) {
+      usuario.value = data.usuario;
+      return;
+    }
+  } catch {}
+
+  // Esperar 300ms porque las cookies a veces tardan en llegar tras el login
+  setTimeout(async () => {
+    try {
+      const data = await getUsuario();
+      if (data.usuario) {
+        usuario.value = data.usuario;
+        return;
+      }
+    } catch {}
+
+    console.warn("No autenticado todavía (después del retry)");
+  }, 300);
+});
+
+
 </script>
